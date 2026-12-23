@@ -1,13 +1,24 @@
 "use client";
-import { useMemo, useState } from "react";
-import type { PatientInputs } from "@/data/modelData";
 import {
-  benchmarks,
-  cohortExamples,
-  labels,
-  scoreInputs,
-} from "@/data/inference";
+  useMemo,
+  useState,
+  useRef,
+  useEffect,
+  type CSSProperties,
+} from "react";
+import type { PatientInputs } from "@/data/modelData";
+import { cohortExamples, labels, scoreInputs } from "@/data/inference";
 
+import {
+  ArrowUpRight,
+  ArrowRight,
+  RotateCcw,
+  ChevronDown,
+  Info,
+  ArrowUp,
+} from "lucide-react";
+import { Brand, Dial, Evidence } from "@/components/Instrument";
+type Field = keyof PatientInputs;
 const numericFields: {
   key: keyof PatientInputs;
   min: number;
@@ -87,327 +98,434 @@ const categories: { key: keyof PatientInputs; options: [string, string][] }[] =
       ],
     },
   ];
+
+const short: Partial<Record<Field, string>> = {
+  fbs: "Fasting glucose",
+  thalch: "Max. heart rate",
+  trestbps: "Resting BP",
+  chol: "Cholesterol",
+  exang: "Exercise angina",
+  thal: "Thallium test",
+  ca: "Vessel count",
+};
+const showValue = (k: Field, x: PatientInputs[Field]) =>
+  categories.find((c) => c.key === k)?.options.find((o) => o[0] === x)?.[1] ??
+  String(x);
+const signed = (n: number, places = 3) =>
+  Math.abs(n) < 0.5 * Math.pow(0.1, places)
+    ? (0).toFixed(places)
+    : (n > 0 ? "+" : "−") + Math.abs(n).toFixed(places);
+
+function NumberBox({
+  value,
+  onUpdate,
+  field,
+}: {
+  value: number;
+  onUpdate: (v: number) => void;
+  field: (typeof numericFields)[number];
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const { min, max, key, step } = field;
+  function commit() {
+    if (
+      draft !== null &&
+      draft.trim() !== "" &&
+      Number.isFinite(Number(draft))
+    ) {
+      onUpdate(
+        Number(
+          (
+            Math.round(Math.min(max, Math.max(min, Number(draft))) / step) *
+            step
+          ).toFixed(1),
+        ),
+      );
+    }
+    setDraft(null);
+  }
+  return (
+    <input
+      id={"in-" + key}
+      aria-label={labels[key]}
+      type="number"
+      value={draft ?? value}
+      min={min}
+      max={max}
+      step={step}
+      inputMode={step < 1 ? "decimal" : "numeric"}
+      onFocus={(e) => e.target.select()}
+      onChange={(e) => {
+        setDraft(e.target.value);
+        const n = e.target.valueAsNumber;
+        if (n >= min && n <= max && !e.target.validity.stepMismatch)
+          onUpdate(n);
+      }}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") e.currentTarget.blur();
+        if (e.key === "Escape") setDraft(null);
+      }}
+    />
+  );
+}
+
 export default function CardioSense() {
   const [example, setExample] = useState(0);
   const [inputs, setInputs] = useState<PatientInputs>({
     ...cohortExamples[0].inputs,
   });
-  const [edited, setEdited] = useState(false);
-  const [changed, setChanged] = useState<keyof PatientInputs | null>(null);
+  const [detail, setDetail] = useState(false);
+  const [focus, highlight] = useState<Field | null>(null);
+  const [last, setLast] = useState<Field | null>(null);
+  const [compare, choose] = useState(0);
+  const [stuck, stick] = useState(false);
+  const [tab, selectTab] = useState("lab");
+  const controls = useRef<HTMLDetailsElement>(null);
+  const station = useRef<HTMLDivElement>(null);
+  const plate = useRef<HTMLElement>(null);
+  const original = cohortExamples[example];
   const result = useMemo(() => scoreInputs(inputs), [inputs]);
-  const baseline = useMemo(
-    () => scoreInputs(cohortExamples[example].inputs),
-    [example],
+  const base = useMemo(() => scoreInputs(original.inputs), [original]);
+  const changed = result.terms.filter(
+    (t) => inputs[t.key] !== original.inputs[t.key],
   );
-  const delta = (result.probability - baseline.probability) * 100;
+  const delta = (result.probability - base.probability) * 100;
   const sorted = [...result.terms].sort(
     (a, b) => Math.abs(b.impact) - Math.abs(a.impact),
   );
   const max = Math.max(1, ...sorted.map((t) => Math.abs(t.impact)));
-  function update(key: keyof PatientInputs, value: string | number) {
-    setInputs((p) => ({ ...p, [key]: value }));
-    setEdited(true);
-    setChanged(key);
-  }
+  const pc = (result.probability * 100).toFixed(1);
+  const selected = focus ?? last;
+  const info = selected ? result.terms.find((t) => t.key === selected) : null;
+  const change = info
+    ? info.impact - (base.terms.find((t) => t.key === selected)?.impact ?? 0)
+    : 0;
+  useEffect(() => {
+    const sync = () => {
+      const y = plate.current?.getBoundingClientRect().bottom;
+      stick(
+        y !== undefined &&
+          y < 48 &&
+          (station.current?.getBoundingClientRect().bottom ?? 0) > 130,
+      );
+      selectTab(
+        (document.getElementById("method")?.getBoundingClientRect().top ??
+          Infinity) <
+          innerHeight * 0.5
+          ? "method"
+          : (document.getElementById("compare")?.getBoundingClientRect().top ??
+                Infinity) <
+              innerHeight * 0.5
+            ? "compare"
+            : "lab",
+      );
+    };
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    return () => {
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
   function load(index: number) {
     setExample(index);
     setInputs({ ...cohortExamples[index].inputs });
-    setEdited(false);
-    setChanged(null);
+    setLast(null);
+    highlight(null);
+  }
+  function update(key: Field, value: string | number) {
+    setInputs((p) => ({ ...p, [key]: value }));
+    setLast(key);
+  }
+  function edit(key: Field) {
+    setDetail(false);
+    setLast(key);
+    if (controls.current && categories.some((c) => c.key === key))
+      controls.current.open = true;
+    requestAnimationFrame(() => {
+      const target = document.getElementById("in-" + key);
+      target?.focus({ preventScroll: true });
+      const rect = target?.getBoundingClientRect();
+      if (rect && (rect.top < 90 || rect.bottom > innerHeight - 80))
+        target?.scrollIntoView({ block: "center" });
+    });
   }
   return (
     <>
-      <header className="cs-nav">
-        <a className="cs-brand" href="#station">
-          Cardio<span>Sense</span>
-          <small>A model you can understand</small>
-        </a>
-        <nav aria-label="Main">
-          <a href="#station">Instrument</a>
-          <a href="#validation">Model & evidence</a>
-          <a href="https://matthewlabrador.vercel.app/">Portfolio ↗</a>
-        </nav>
-      </header>
-      <main id="station">
-        <div className="cs-intro">
-          <div>
-            <p className="cs-label">
-              UCI Heart Disease / Research demonstration
-            </p>
-            <h1>Understand the score.</h1>
-            <p>
-              Start with a sample. Change a measurement. See exactly which
-              terms move the model’s prediction.
-            </p>
-          </div>
-          <span className="local-badge">● Computed in your browser</span>
+      <header>
+        <div className="shell">
+          <Brand />
+          <nav aria-label="Sections">
+            {[
+              ["lab", "Simulator"],
+              ["compare", "Model comparison"],
+              ["method", "Method"],
+            ].map(([id, name]) => (
+              <a
+                key={id}
+                href={"#" + id}
+                aria-current={tab === id ? "location" : undefined}
+              >
+                {name}
+              </a>
+            ))}
+          </nav>
+          <a href="https://matthewlabrador.vercel.app/work/heart-disease-prediction">
+            View project <ArrowUpRight size={16} />
+          </a>
         </div>
-        <div className="cs-source">
-          <div>
-            <strong>
-              {edited ? "Modified inputs" : cohortExamples[example].label}
-            </strong>
-            <span>
-              {edited
-                ? `Hypothetical variation of ${cohortExamples[example].label.toLowerCase()}`
-                : cohortExamples[example].source}
-            </span>
-          </div>
-          <div className="example-controls">
-            {cohortExamples.map((e, i) => (
+      </header>
+      <main className="shell" id="lab">
+        <div className="sample">
+          <div className="picker" role="group" aria-label="UCI records">
+            {cohortExamples.map((ex, i) => (
               <button
-                key={e.label}
-                aria-pressed={example === i && !edited}
+                key={i}
+                aria-pressed={example === i}
                 onClick={() => load(i)}
               >
-                {e.label}
+                Record {i ? "05" : "01"}
               </button>
             ))}
-            <button onClick={() => load(example)}>Reset inputs</button>
           </div>
+          <span>
+            {changed.length
+              ? "Hypothetical · " +
+                changed.length +
+                (changed.length === 1 ? " edit" : " edits")
+              : "Cleveland · UCI Heart Disease"}
+          </span>
+          <button id="reset" onClick={() => load(example)}>
+            <RotateCcw size={16} />
+            Reset
+          </button>
         </div>
-        <div className="cs-instrument">
-          <section className="cs-inputs" aria-labelledby="inputs-title">
-            <div className="panel-heading">
-              <span>01 / Input</span>
-              <h2 id="inputs-title">Explore the inputs</h2>
+        <div ref={station} className={"workspace" + (detail ? " showwhy" : "")}>
+          <div className="mobnav" role="group" aria-label="Inspect the record">
+            <button aria-pressed={!detail} onClick={() => setDetail(false)}>
+              Measurements
+            </button>
+            <button aria-pressed={detail} onClick={() => setDetail(true)}>
+              Score breakdown
+            </button>
+          </div>
+          <section className="measure" aria-label="Measurements">
+            <h2>Measurements</h2>
+            <p className="hint">Change a value to test the model.</p>
+            <div className="fields">
+              {numericFields.map((f) => {
+                const { key, min, max, step, unit } = f;
+                const v = Number(inputs[key]);
+                return (
+                  <div
+                    key={key}
+                    data-i={key}
+                    onMouseEnter={() => highlight(key)}
+                    onMouseLeave={() => highlight(null)}
+                    className={
+                      "row" +
+                      (inputs[key] !== original.inputs[key] ? " chg" : "")
+                    }
+                  >
+                    <label htmlFor={"in-" + key}>
+                      {key === "thalch"
+                        ? "Max. heart rate"
+                        : key === "chol"
+                          ? "Cholesterol"
+                          : labels[key]}
+                    </label>
+                    <div className="val">
+                      <NumberBox
+                        value={v}
+                        field={f}
+                        onUpdate={(n) => update(key, n)}
+                      />
+                      <small>{unit}</small>
+                    </div>
+                    <input
+                      type="range"
+                      aria-label={labels[key] + " slider"}
+                      aria-valuetext={v + " " + unit}
+                      min={min}
+                      max={max}
+                      step={step}
+                      value={v}
+                      style={
+                        {
+                          "--pos": ((v - min) / (max - min)) * 100 + "%",
+                        } as CSSProperties
+                      }
+                      onChange={(e) => update(key, e.target.valueAsNumber)}
+                    />
+                  </div>
+                );
+              })}
             </div>
-            <div className="numeric-inputs">
-              {numericFields.map((f) => (
+            <details className="marks" ref={controls}>
+              <summary>
+                Additional inputs <small>8</small>
+                <ChevronDown size={15} />
+              </summary>
+              {categories.map((f) => (
                 <label
                   key={f.key}
-                  className={changed === f.key ? "changed" : ""}
+                  onMouseEnter={() => highlight(f.key)}
+                  onMouseLeave={() => highlight(null)}
                 >
-                  <span>{labels[f.key]}</span>
-                  <div>
-                    <input
-                      aria-label={labels[f.key]}
-                      type="number"
-                      min={f.min}
-                      max={f.max}
-                      step={f.step}
-                      value={Number(inputs[f.key])}
-                      onChange={(e) => {
-                        if (
-                          e.target.value !== "" &&
-                          Number.isFinite(e.target.valueAsNumber)
-                        )
-                          update(
-                            f.key,
-                            Math.min(
-                              f.max,
-                              Math.max(f.min, e.target.valueAsNumber),
-                            ),
-                          );
-                      }}
-                    />
-                    <small>{f.unit}</small>
-                  </div>
-                  <input
-                    aria-label={`${labels[f.key]} slider`}
-                    type="range"
-                    min={f.min}
-                    max={f.max}
-                    step={f.step}
-                    value={Number(inputs[f.key])}
-                    onChange={(e) => update(f.key, Number(e.target.value))}
-                  />
+                  {labels[f.key]}
+                  <select
+                    id={"in-" + f.key}
+                    value={inputs[f.key]}
+                    onChange={(e) => update(f.key, e.target.value)}
+                  >
+                    {f.options.map(([v, n]) => (
+                      <option key={v} value={v}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
                 </label>
               ))}
-            </div>
-            <details className="diagnostic-inputs">
-              <summary>Diagnostic markers</summary>
-              <div>
-                {categories.map((f) => (
-                  <label key={f.key}>
-                    <span>{labels[f.key]}</span>
-                    <select
-                      aria-label={labels[f.key]}
-                      value={String(inputs[f.key])}
-                      onChange={(e) => update(f.key, e.target.value)}
-                    >
-                      {f.options.map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                ))}
-              </div>
             </details>
           </section>
           <section
-            className="cs-attribution"
-            aria-labelledby="contribution-title"
+            className="center"
+            ref={plate}
+            aria-label="Logistic regression output"
           >
-            <div className="panel-heading">
-              <span>02 / Attribution</span>
-              <h2 id="contribution-title">Every term, accounted for.</h2>
-            </div>
-            <p className="chart-note">
-              Signed contributions to log-odds. Left lowers the score; right
-              raises it.
-            </p>
-            <div className="driver-axis">
-              <span>← Lower</span>
-              <span>0</span>
-              <span>Higher →</span>
-            </div>
-            <ol className="drivers">
-              {sorted.map((t) => (
-                <li
-                  key={t.key}
-                  className={changed === t.key ? "active-driver" : ""}
-                >
-                  <div>
-                    <span>{t.label}</span>
-                    <strong>
-                      {t.impact >= 0 ? "+" : ""}
-                      {t.impact.toFixed(3)}
-                    </strong>
-                  </div>
-                  <div className="driver-track">
-                    <span
-                      style={{
-                        left:
-                          t.impact >= 0
-                            ? "50%"
-                            : `${50 - (Math.abs(t.impact) / max) * 48}%`,
-                        width: `${(Math.abs(t.impact) / max) * 48}%`,
-                      }}
-                      className={t.impact >= 0 ? "positive" : "negative"}
-                    />
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <div className="logit-equation">
-              <span>Intercept {result.intercept.toFixed(3)}</span>
-              <span>
-                + terms {(result.logit - result.intercept).toFixed(3)}
-              </span>
-              <strong>= logit {result.logit.toFixed(3)}</strong>
-            </div>
-            <p className="chart-note">
-              Exact additive terms from the exported coefficients. These are not
-              SHAP values or causal effects.
-            </p>
-          </section>
-          <aside className="cs-output" aria-labelledby="output-title">
-            <div className="panel-heading">
-              <span>03 / Output</span>
-              <h2 id="output-title">Model probability</h2>
-            </div>
-            <div className="probability-visual">
-              <svg viewBox="0 0 220 130" aria-hidden="true">
-                <path d="M25 110 A85 85 0 0 1 195 110" pathLength="100" fill="none" stroke="var(--gauge-track)" strokeWidth="12" strokeLinecap="round" />
-                <path d="M25 110 A85 85 0 0 1 195 110" pathLength="100" fill="none" stroke="var(--signal)" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${result.probability * 100} 100`} className="gauge-value" />
-              </svg>
-            <div className="probability" aria-live="polite">
-              <strong>{(result.probability * 100).toFixed(1)}</strong>
-              <span>%</span>
-            </div>
-            </div>
-            <p className="output-target">
-              UCI disease target
-              <br />
-              <span>Angiographic narrowing &gt;50%</span>
-            </p>
-            <div className="probability-track">
-              <span style={{ width: `${result.probability * 100}%` }} />
-            </div>
-            <div className="probability-scale">
-              <span>0%</span>
-              <span>100%</span>
-            </div>
-            <div className="score-change">
-              <strong>
-                {delta > 0 ? "+" : ""}
-                {delta.toFixed(1)} <small>pp</small>
-              </strong>
-              <span>from the selected UCI example</span>
-            </div>
-            <p className="current-change">
-              {changed
-                ? `Last changed: ${labels[changed]}`
-                : "Move an input to inspect the change."}
-            </p>
-            <div className="model-identity">
-              <span>Logistic Regression</span>
-              <p>
-                Saved preprocessing + exported coefficients. No server request.
+            <div className="core">
+              <Dial prob={result.probability} baseline={base.probability} />
+              <div className="metric">
+                <h1 aria-live="polite" aria-atomic="true">
+                  <span className="eyebrow">Model probability</span>
+                  <span id="prob">
+                    {pc}
+                    <small>%</small>
+                  </span>
+                </h1>
+                <div className="delta">
+                  {changed.length ? (
+                    <>
+                      <b>
+                        {signed(delta, 1)}{" "}
+                        <abbr title="percentage points">pp</abbr>
+                      </b>{" "}
+                      vs. {(base.probability * 100).toFixed(1)}% original
+                    </>
+                  ) : (
+                    "Original UCI record " + (example ? "05" : "01")
+                  )}
+                </div>
+                <div className="target">
+                  {info ? (
+                    <>
+                      <b>{info.label}</b>
+                      <br />
+                      {showValue(info.key, original.inputs[info.key])}
+                      {change !== 0
+                        ? " → " +
+                          showValue(info.key, info.value) +
+                          " · " +
+                          signed(change) +
+                          " change in log-odds"
+                        : " · " + signed(info.impact) + " log-odds"}
+                    </>
+                  ) : (
+                    <>
+                      UCI heart disease classification
+                      <br />
+                      Logistic regression
+                    </>
+                  )}
+                </div>
+              </div>
+              <p className="mobilechange">
+                {changed.length ? "Hypothetical inputs" : "UCI Heart Disease"} ·
+                Research demo only
               </p>
             </div>
-            <p className="research-note">
-              A research model on a historical cohort. This score is not a
-              diagnosis, treatment recommendation, or estimate of future cardiac
-              events.
+          </section>
+          <section className="explain">
+            <h2>Score breakdown</h2>
+            <p className="hint">
+              Select a term to edit its input. Bars show each contribution to
+              the model’s log-odds.
             </p>
-          </aside>
+            <div className="key">
+              <span>Lowers score</span>
+              <span>Raises score</span>
+            </div>
+            <div className="terms">
+              {sorted.map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  title={t.label + " · " + showValue(t.key, t.value)}
+                  aria-label={
+                    "Edit " +
+                    t.label +
+                    ", contribution " +
+                    t.impact.toFixed(3) +
+                    " log-odds"
+                  }
+                  className={
+                    "term" +
+                    (t.impact >= 0 ? " pos" : "") +
+                    (selected === t.key ? " edited" : "")
+                  }
+                  onClick={() => edit(t.key)}
+                  onMouseEnter={() => highlight(t.key)}
+                  onMouseLeave={() => highlight(null)}
+                >
+                  <span className="keyname">{short[t.key] || t.label}</span>
+                  <span className="bar">
+                    <i
+                      style={{ width: (Math.abs(t.impact) / max) * 49 + "%" }}
+                    />
+                  </span>
+                  <b>{signed(t.impact)}</b>
+                </button>
+              ))}
+            </div>
+            <div className="math">
+              <span>
+                Intercept <b>{result.intercept.toFixed(3)}</b>
+              </span>
+              <span>
+                Total log-odds <b>{result.logit.toFixed(3)}</b>
+              </span>
+            </div>
+          </section>
         </div>
-        <section id="validation" className="cs-validation">
-          <div>
-            <p className="cs-label">Evidence / Separate from the live score</p>
-            <h2>The model behind the instrument.</h2>
-            <p>
-              The browser uses the Logistic Regression export from this
-              repository. The research compared three classifiers on the
-              920-record, four-hospital UCI dataset. Holdout results and
-              cross-validation results are reported separately.
-            </p>
-            <p>
-              The export stores coefficients rounded to four decimals. Local
-              attribution shows standardized numeric terms and active one-hot
-              categorical terms; it does not run the tree models or a SHAP
-              explainer.
-            </p>
-            <a href="https://matthewlabrador.vercel.app/work/heart-disease-prediction">
-              Explore the model methodology ↗
-            </a>
-          </div>
-          <div className="benchmark-list">
-            {Object.entries(benchmarks).map(([name, m]) => (
-              <article key={name}>
-                <h3>{name}</h3>
-                <dl>
-                  <div>
-                    <dt>Holdout AUC</dt>
-                    <dd>{m.roc_auc.toFixed(3)}</dd>
-                  </div>
-                  <div>
-                    <dt>Recall</dt>
-                    <dd>{(m.recall * 100).toFixed(1)}%</dd>
-                  </div>
-                  <div>
-                    <dt>5-fold CV AUC</dt>
-                    <dd>
-                      {m.cv_auc_mean.toFixed(3)} ± {m.cv_auc_std.toFixed(3)}
-                    </dd>
-                  </div>
-                </dl>
-              </article>
-            ))}
-          </div>
-        </section>
+        <div className="bottom">
+          <p>
+            <Info size={16} />
+            For research only. A model score cannot diagnose heart disease.
+          </p>
+          <a href="#compare">
+            Compare the models <ArrowRight size={17} />
+          </a>
+        </div>
+        <Evidence active={compare} select={choose} />
+        <footer>
+          <a href="https://matthewlabrador.vercel.app/">
+            Matthew Labrador <ArrowUpRight size={15} />
+          </a>
+          <a href="#lab">
+            Simulator <ArrowUp size={16} />
+          </a>
+        </footer>
       </main>
-      <div className="mobile-result" aria-live="polite">
+      <div className={"sticky" + (stuck ? " on" : "")}>
         <span>
-          {changed ? labels[changed] : "Model probability"}
-          <small>
-            {changed
-              ? `Contribution ${result.terms.find((t) => t.key === changed)!.impact.toFixed(3)} log-odds`
-              : "Logistic Regression · Research demo"}
-          </small>
+          {changed.length
+            ? "Hypothetical · " + signed(delta, 1) + " pp"
+            : "Model probability"}
         </span>
-        <strong>{(result.probability * 100).toFixed(1)}%</strong>
+        <strong>{pc}%</strong>
       </div>
-      <footer className="cs-footer">
-        <span>CardioSense / Matthew Labrador</span>
-        <a href="https://matthewlabrador.vercel.app/work/heart-disease-prediction">
-          The project story ↗
-        </a>
-      </footer>
     </>
   );
 }
