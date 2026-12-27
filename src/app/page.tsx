@@ -313,7 +313,7 @@ export default function CardioSense() {
           </div>
           <section className="measure" aria-label="Measurements">
             <h2>Measurements</h2>
-            <p className="hint">Change a value to test the model.</p>
+            <p className="hint">Drag a slider or type a value.</p>
             <div className="fields">
               {numericFields.map((f) => {
                 const { key, min, max, step, unit } = f;
@@ -365,7 +365,7 @@ export default function CardioSense() {
             </div>
             <details className="marks" ref={controls}>
               <summary>
-                Additional inputs <small>8</small>
+                More inputs <small>(8)</small>
                 <ChevronDown size={15} />
               </summary>
               {categories.map((f) => (
@@ -433,25 +433,21 @@ export default function CardioSense() {
                         : " · " + signed(info.impact) + " log-odds"}
                     </>
                   ) : (
-                    <>
-                      UCI heart disease classification
-                      <br />
-                      Logistic regression
-                    </>
+                    <>Logistic regression</>
                   )}
                 </div>
               </div>
               <p className="mobilechange">
                 {changed.length ? "Hypothetical inputs" : "UCI Heart Disease"} ·
-                Research demo only
+                Research demo
               </p>
             </div>
           </section>
           <section className="explain">
             <h2>Score breakdown</h2>
             <p className="hint">
-              Select a term to edit its input. Bars show each contribution to
-              the model’s log-odds.
+              Choose a bar to edit that input. The bars show how each input
+              changes the log-odds.
             </p>
             <div className="key">
               <span>Lowers score</span>
@@ -502,7 +498,7 @@ export default function CardioSense() {
         <div className="bottom">
           <p>
             <Info size={16} />
-            For research only. A model score cannot diagnose heart disease.
+            Research use only. This score cannot diagnose heart disease.
           </p>
           <a href="#compare">
             Compare the models <ArrowRight size={17} />

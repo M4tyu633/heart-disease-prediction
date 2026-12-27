@@ -24,6 +24,9 @@ body {
   font-family: DM, sans-serif;
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
+  letter-spacing: 0;
+  font-synthesis: none;
+  font-variant-numeric: tabular-nums;
 }
 a {
   color: inherit;
@@ -106,7 +109,8 @@ body {
   background: #0d0e12;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
+  font-synthesis: none;
 }
 .shell {
   width: min(92%, 1560px);
@@ -124,8 +128,8 @@ header .shell {
 .logo {
   display: flex;
   align-items: center;
-  font-size: 27px;
-  letter-spacing: -0.065em;
+  font-size: 24px;
+  letter-spacing: -0.04em;
   font-weight: 640;
 }
 .logo > svg {
@@ -139,7 +143,7 @@ header .shell {
 }
 .logo i {
   color: var(--muted);
-  font: 400 13px DM;
+  font: 400 14px DM;
   letter-spacing: 0;
   margin-left: 24px;
   padding-left: 22px;
@@ -194,10 +198,10 @@ button:hover,
 }
 .picker button {
   border-radius: 7px;
-  min-height: 38px;
+  min-height: 40px;
   padding: 0 19px;
   color: #b6b6c1;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 550;
 }
 .picker [aria-pressed="true"] {
@@ -210,8 +214,9 @@ button:hover,
 }
 .sample > button {
   color: #dad6dd;
-  font-size: 15px;
+  font-size: 14px;
   margin-left: auto;
+  min-height: 40px;
 }
 .sample > button:hover {
   color: var(--rose);
@@ -237,9 +242,9 @@ button:hover,
   padding-left: clamp(20px, 2.4vw, 50px);
 }
 h2 {
-  font-size: clamp(22px, 1.86vw, 32px);
-  letter-spacing: -0.043em;
-  font-weight: 550;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  font-weight: 640;
 }
 .heading {
   display: flex;
@@ -253,7 +258,7 @@ h2 {
   color: var(--muted);
   line-height: 1.52;
   margin-top: 7px;
-  letter-spacing: -0.012em;
+  letter-spacing: 0;
 }
 .hint b {
   color: #eee;
@@ -275,7 +280,7 @@ h2 {
 .marks label {
   color: #e4dfe4;
   font-size: 15px;
-  font-weight: 500;
+  font-weight: 550;
 }
 .row:focus-within label,
 .row.chg label {
@@ -294,7 +299,7 @@ h2 {
   border-radius: 7px;
   border: 1px solid #ffffff25;
   background: #1b1c22;
-  height: 34px;
+  height: 36px;
   text-align: center;
   font-size: 16px;
   font-weight: 550;
@@ -304,7 +309,7 @@ h2 {
   -webkit-appearance: none;
 }
 .val small {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   min-width: 39px;
 }
@@ -360,6 +365,7 @@ input[type="range"]::-moz-range-thumb {
 .marks summary small {
   color: var(--muted);
   font-weight: 400;
+  font-size: 14px;
 }
 .marks label {
   display: grid;
@@ -376,24 +382,12 @@ input[type="range"]::-moz-range-thumb {
 .center {
   border-inline: 1px solid var(--hair);
   position: relative;
-  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-direction: column;
   text-align: center;
-  background:
-    radial-gradient(ellipse 62% 45% at 50% 39%, #56132762, transparent),
-    linear-gradient(#151317, #110f15);
-}
-.center:before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(#bc8d9f30 0.75px, transparent 1px) center/16px
-    16px;
-  z-index: -1;
-  mask-image: linear-gradient(black 0%, transparent 91%);
+  background: #161419;
 }
 .core {
   width: 100%;
@@ -440,40 +434,42 @@ input[type="range"]::-moz-range-thumb {
 
 .eyebrow {
   color: #e7d7d9;
-  font-size: 15px;
-  letter-spacing: 0.01em;
+  font-size: 14px;
+  letter-spacing: 0;
   display: flex;
   justify-content: center;
   gap: 8px;
   align-items: center;
+  font-weight: 550;
 }
 .metric {
   margin-top: -33px;
   position: relative;
 }
 h1 {
-  font-size: clamp(76px, 7.25vw, 122px);
+  font-size: clamp(64px, 5.8vw, 86px);
   line-height: 1.11;
-  letter-spacing: -0.078em;
+  letter-spacing: -0.045em;
   font-weight: 550;
   margin-top: 1px;
 }
 h1 small {
   color: var(--rose);
-  font-size: 0.52em;
-  letter-spacing: -0.07em;
-  margin-left: 5px;
+  font-size: 0.58em;
+  letter-spacing: -0.02em;
+  margin-left: 3px;
 }
 .delta {
   margin: 11px 0 0;
-  font-size: 14px;
+  font-size: 15px;
   color: #c2b7bd;
+  line-height: 1.4;
 }
 .target {
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   text-align: center;
-  color: #aba0aa;
+  color: #c5bdc5;
   max-width: 285px;
   margin: 23px auto 0;
 }
@@ -492,7 +488,7 @@ h1 small {
 }
 .key span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -518,12 +514,12 @@ h1 small {
   align-items: center;
   min-height: 32px;
   padding-block: 6px;
-  font-size: clamp(12.7px, 1vw, 15px);
-  line-height: 1.3;
+  font-size: 14px;
+  line-height: 1.35;
 }
 .term .keyname {
   color: #dfdce2;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
 }
 .term .bar {
   display: block;
@@ -557,7 +553,7 @@ h1 small {
 }
 .term > b {
   color: var(--aqua);
-  font-weight: 500;
+  font-weight: 550;
   text-align: right;
 }
 .term.pos > b {
@@ -679,7 +675,7 @@ footer {
     gap: 5px;
   }
   .row label {
-    font-size: 14px;
+    font-size: 15px;
   }
   .measure {
     padding-right: 20px;
@@ -688,7 +684,7 @@ footer {
     padding-left: 20px;
   }
   .hint {
-    font-size: 13.5px;
+    font-size: 14px;
   }
   .logo i {
     display: none;
@@ -744,7 +740,7 @@ footer {
     gap: 12px;
   }
   .logo {
-    font-size: 23px;
+    font-size: 21px;
   }
   .logo > svg {
     width: 29px;
@@ -768,7 +764,7 @@ footer {
     font-size: 14px;
   }
   .picker button {
-    min-height: 35px;
+    min-height: 40px;
     padding-inline: 13px;
     font-size: 14px;
   }
@@ -786,9 +782,7 @@ footer {
     position: relative;
     border-inline: 0;
     border-block: 1px solid var(--hair);
-    background:
-      radial-gradient(ellipse 60% 72% at 25% 50%, #6611298c, transparent),
-      linear-gradient(115deg, #18151b, #131218);
+    background: #161419;
   }
   .core {
     position: relative;
@@ -809,19 +803,19 @@ footer {
     padding-left: 2%;
   }
   .eyebrow {
-    font-size: 13px;
+    font-size: 14px;
     justify-content: start;
   }
   .metric h1 {
-    font-size: clamp(46px, 14vw, 76px);
-    letter-spacing: -0.077em;
+    font-size: clamp(40px, 12vw, 58px);
+    letter-spacing: -0.04em;
   }
   .metric h1 small {
     margin-left: 3px;
   }
   .delta {
-    font-size: 12px;
-    line-height: 1.38;
+    font-size: 13px;
+    line-height: 1.4;
     margin-top: 4px;
   }
   .target {
@@ -832,8 +826,8 @@ footer {
     color: var(--muted);
     position: absolute;
     bottom: 9px;
-    font-size: 11px;
-    letter-spacing: 0.02em;
+    font-size: 13px;
+    letter-spacing: 0;
     margin: 0;
     left: 0;
     width: 100%;
@@ -915,7 +909,7 @@ footer {
   .bottom {
     border-top: 1px solid var(--hair);
     display: grid;
-    font-size: 13px;
+    font-size: 14px;
     padding-top: 18px;
   }
   .mechanics {
@@ -924,7 +918,7 @@ footer {
     gap: 18px;
   }
   .mechanics p {
-    font-size: 15px;
+    font-size: 16px;
   }
   .sticky.on {
     display: flex;
@@ -946,29 +940,29 @@ footer {
 }
 @media (max-width: 374px) {
   .sample .picker button {
-    font-size: 13px;
+    font-size: 14px;
     padding-inline: 10px;
   }
   .sample > button {
-    font-size: 13px;
+    font-size: 14px;
   }
   .mobilechange {
-    font-size: 10px;
+    font-size: 13px;
   }
   .metric {
     padding: 0;
   }
   .eyebrow {
-    font-size: 12px;
+    font-size: 14px;
   }
   .core {
     padding: 12px 0 19px;
   }
   .row label {
-    font-size: 14px;
+    font-size: 15px;
   }
   .mobnav button {
-    font-size: 15px;
+    font-size: 16px;
   }
 }
 
@@ -976,6 +970,8 @@ footer {
   text-align: left;
   position: relative;
   min-height: 33px;
+  font-size: 14px;
+  line-height: 1.35;
 }
 .term:before {
   content: "";
@@ -1023,11 +1019,15 @@ footer {
   }
 }
 .eyebrow {
-  font-weight: 500;
+  font-weight: 550;
+  font-size: 14px;
+  letter-spacing: 0;
 }
 .target {
   height: 43px;
   margin-top: 20px;
+  font-size: 14px;
+  color: #c5bdc5;
 }
 .target b {
   color: #e8d5d6;
@@ -1042,15 +1042,16 @@ footer {
   padding-block: clamp(38px, 6vw, 82px);
 }
 .mechanics h2 {
-  font-size: clamp(29px, 3.4vw, 53px);
-  letter-spacing: -0.052em;
-  font-weight: 550;
-  line-height: 1.06;
+  font-size: clamp(26px, 2.25vw, 34px);
+  letter-spacing: -0.03em;
+  font-weight: 640;
+  line-height: 1.2;
 }
 .mechanics p {
   max-width: 56ch;
   margin-top: 15px;
   color: #c8c4ce;
+  font-size: 16px;
 }
 .scores {
   margin-top: 29px;
@@ -1072,7 +1073,7 @@ footer {
   text-align: left;
 }
 .scores small {
-  font-size: 12px;
+  font-size: 13px;
 }
 .scores button[aria-pressed="true"] {
   color: #ffa29d;
@@ -1080,7 +1081,7 @@ footer {
   box-shadow: inset 2px 0 var(--rose);
 }
 .scores .col {
-  font-size: 13px;
+  font-size: 14px;
   color: #b5b4c1;
   padding-block: 12px;
   border: 0;
@@ -1101,11 +1102,11 @@ footer {
   align-items: baseline;
   gap: 10px;
   flex-wrap: wrap;
-  font-size: clamp(16px, 1.5vw, 22px);
+  font-size: 18px;
   margin-bottom: 20px;
 }
 .roc figcaption span {
-  font-size: 0.85em;
+  font-size: 14px;
   color: var(--rose);
 }
 .roc svg {
@@ -1114,7 +1115,7 @@ footer {
 }
 .roc text {
   fill: #cec7cf;
-  font: 11px DM;
+  font: 13px DM;
 }
 .curve {
   animation: rise 0.37s ease both;
@@ -1145,9 +1146,10 @@ footer {
   justify-content: space-between;
   align-items: center;
   gap: 19px;
-  font-size: clamp(17px, 1.6vw, 23px);
-  letter-spacing: -0.023em;
+  font-size: 18px;
+  letter-spacing: -0.012em;
   cursor: pointer;
+  font-weight: 550;
 }
 .method summary::-webkit-details-marker {
   display: none;
@@ -1185,14 +1187,14 @@ footer {
     min-height: 27px;
   }
   .hint {
-    font-size: 13px;
-    line-height: 1.38;
+    font-size: 14px;
+    line-height: 1.5;
   }
   .target {
     margin-top: 12px;
   }
   .math {
-    font-size: 12px;
+    font-size: 13px;
   }
   .row {
     padding-block: 5px;
@@ -1210,7 +1212,7 @@ footer {
     font-size: 14px;
   }
   .math {
-    font-size: 12px;
+    font-size: 13px;
   }
   .key {
     gap: 15px;
@@ -1241,7 +1243,7 @@ footer {
     max-width: 100%;
   }
   .math {
-    font-size: 14px;
+    font-size: 13px;
   }
   .scores button {
     font-size: 16px;
@@ -1273,17 +1275,17 @@ footer {
     font-size: 14px;
   }
   .scores .col {
-    font-size: 12px;
+    font-size: 14px;
   }
   .scores small {
     display: block;
-    font-size: 11px;
+    font-size: 13px;
   }
   .core {
     position: relative;
   }
   .row label {
-    font-size: 14px;
+    font-size: 15px;
   }
   .row {
     padding-block: 6px;
@@ -1293,13 +1295,13 @@ footer {
     margin-inline: 0 !important;
   }
   .mobilechange {
-    font-size: 12px;
+    font-size: 13px;
   }
   .target {
     height: auto;
   }
   .method p {
-    font-size: 15px;
+    font-size: 16px;
   }
   .mechanics {
     overflow: visible;
@@ -1308,7 +1310,7 @@ footer {
     min-width: 0;
   }
   .mechanics p {
-    font-size: 15px;
+    font-size: 16px;
   }
   .key {
     margin-top: 14px;
@@ -1325,22 +1327,22 @@ footer {
 }
 @media (max-width: 374px) {
   .sample .picker button {
-    font-size: 12px;
+    font-size: 14px;
     padding-inline: 9px;
   }
   .term {
-    font-size: 12.8px;
+    font-size: 14px;
     gap: 4px;
   }
   .scores button,
   .scores .col {
-    font-size: 12px;
+    font-size: 14px;
   }
   .math {
-    font-size: 12px;
+    font-size: 13px;
   }
   .mobilechange {
-    font-size: 11px;
+    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1350,5 +1352,67 @@ footer {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Keep values legible and comparable when the table is phone-width. */
+.scores button,
+.scores .col {
+  font-variant-numeric: tabular-nums;
+}
+.scores button > span:not(:first-child),
+.scores .col > span:not(:first-child) {
+  text-align: right;
+}
+.scores .col {
+  line-height: 1.25;
+}
+.val small {
+  line-height: 1.35;
+}
+#prob {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 710px) {
+  .scores button,
+  .scores .col {
+    grid-template-columns: minmax(0, 1.5fr) 1fr 1fr 1.1fr;
+    gap: 6px;
+    padding-inline: 5px;
+    line-height: 1.4;
+  }
+  .scores .col {
+    font-size: 13px;
+  }
+  .term {
+    min-height: 44px;
+  }
+  .term .keyname {
+    text-wrap: pretty;
+  }
+  .method summary {
+    text-wrap: pretty;
+  }
+  .marks select {
+    font-size: 16px;
+  }
+}
+@media (max-width: 374px) {
+  .scores button,
+  .scores .col {
+    grid-template-columns: minmax(0, 1.42fr) 1fr 1fr 1.04fr;
+    gap: 4px;
+    padding-inline: 2px;
+  }
+  .scores button,
+  .scores small {
+    font-size: 13px;
+  }
+  .math {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .row label {
+    font-size: 14px;
   }
 }

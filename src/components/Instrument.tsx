@@ -197,8 +197,8 @@ export function Evidence({
             ))}
           </div>
           <p className="small">
-            The simulator above always uses logistic regression. The results
-            here compare the original fitted models.
+            Selecting a row changes the chart. The simulator keeps using
+            logistic regression.
           </p>
         </div>
         <figure className="roc">
@@ -264,7 +264,7 @@ export function Evidence({
         </figure>
       </section>
       <section id="method" className="mechanics method">
-        <h2>Inside the calculation</h2>
+        <h2>How the score works</h2>
         <div>
           <details open>
             <summary>What does the percentage mean?</summary>
